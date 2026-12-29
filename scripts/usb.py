@@ -8,7 +8,6 @@ manufacturer, name, if internal.
 """
 import subprocess
 import os
-import plistlib
 import sys
 import re
 
@@ -28,7 +27,7 @@ def get_usb_info():
     (output, unused_error) = proc.communicate()
     try:
 
-        plist = plistlib.loads(output)
+        plist = FoundationPlist.readPlistFromString(output)
         # system_profiler xml is an array
         sp_dict = plist[0]
         items = sp_dict['_items']
@@ -49,7 +48,7 @@ def get_usb_host_info():
     (output, unused_error) = proc.communicate()
     try:
 
-        plist = plistlib.loads(output)
+        plist = FoundationPlist.readPlistFromString(output)
         # system_profiler xml is an array
         sp_dict = plist[0]
         items = sp_dict['_items']
@@ -242,8 +241,7 @@ def main():
 
     cachedir = '%s/cache' % os.path.dirname(os.path.realpath(__file__))
     output_plist = os.path.join(cachedir, 'usbinfo.plist')
-    with open(output_plist, 'wb') as fp:
-        plistlib.dump(result, fp, fmt=plistlib.FMT_XML)
+    FoundationPlist.writePlist(result, output_plist)
 
 if __name__ == "__main__":
     main()
